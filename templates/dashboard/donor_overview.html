@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-person-heart text-success me-2"></i>Welcome, {{ user.get_full_name|default:user.username }}
+            </h2>
+            <p class="text-muted mb-0">Donor Dashboard &bull; Manage food donations, track pickups, and view history</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+            <a href="{% url 'donations:my_donations' %}" class="btn btn-outline-success">
+                <i class="bi bi-list-ul me-1"></i>All Donations
+            </a>
+            <a href="{% url 'donations:create' %}" class="btn btn-success fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>Donate Food
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-success">{{ active_count }}</div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-primary">{{ transit_count }}</div>
+                        <div class="stat-label">In Transit / Pickup</div>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-info">{{ completed_count }}</div>
+                        <div class="stat-label">Delivered</div>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-warning">{{ total_people_fed }}</div>
+                        <div class="stat-label">People Fed (Est.)</div>
+                    </div>
+                    <div class="stat-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Donations -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">My Recent Food Donations</h5>
+            <a href="{% url 'donations:my_donations' %}" class="small text-decoration-none">View All Listings &rarr;</a>
+        </div>
+        <div class="card-body p-0">
+            {% if recent_donations %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Food Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Urgency</th>
+                                <th>Status</th>
+                                <th>Recipient NGO</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in recent_donations %}
+                            <tr>
+                                <td class="fw-bold">
+                                    <a href="{% url 'donations:detail' d.id %}" class="text-dark text-decoration-none">
+                                        {{ d.food_name }}
+                                    </a>
+                                </td>
+                                <td>{{ d.get_category_display }}</td>
+                                <td>{{ d.quantity }} {{ d.get_quantity_unit_display }}</td>
+                                <td>
+                                    <span class="badge {% if d.urgency == 'critical' %}bg-danger{% elif d.urgency == 'high' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                        {{ d.get_urgency_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if d.status == 'pending' %}bg-warning text-dark{% elif d.status == 'accepted' or d.status == 'employee_assigned' %}bg-primary{% elif d.status == 'picked_up' or d.status == 'out_for_delivery' %}bg-info text-dark{% elif d.status == 'delivered' or d.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {{ d.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if d.accepted_by_ngo %}
+                                        {{ d.accepted_by_ngo.organization_name }}
+                                    {% else %}
+                                        <span class="text-muted small">Awaiting NGO</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'donations:detail' d.id %}" class="btn btn-outline-secondary btn-sm me-1">
+                                        Details
+                                    </a>
+                                    {% if d.status != 'pending' and d.status != 'cancelled' and d.status != 'rejected' %}
+                                        <a href="{% url 'donations:track' d.id %}" class="btn btn-success btn-sm">
+                                            Track
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <h5 class="mt-3 text-muted">No donations listed yet</h5>
+                    <p class="text-muted small">Reduce food waste by donating surplus meals to local NGOs.</p>
+                    <a href="{% url 'donations:create' %}" class="btn btn-success mt-2">
+                        <i class="bi bi-plus-circle me-1"></i>List Food Donation Now
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

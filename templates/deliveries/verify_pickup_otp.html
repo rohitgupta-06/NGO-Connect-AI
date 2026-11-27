@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Donor Pickup OTP - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'employees:my_tasks' %}">My Tasks</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'employees:task_detail' assignment.id %}">Task #{{ assignment.id }}</a></li>
+                    <li class="breadcrumb-item active">Verify Pickup</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0 border-top border-4 border-success">
+                <div class="card-body p-4 p-md-5 text-center">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success rounded-circle p-3 mb-3">
+                        <i class="bi bi-shield-check fs-1"></i>
+                    </div>
+
+                    <h3 class="fw-bold mb-1">Donor Pickup Verification</h3>
+                    <p class="text-muted small mb-4">
+                        Ask the donor for their 6-digit <strong>Pickup OTP</strong> displayed on their tracking screen.
+                    </p>
+
+                    <!-- Food & Donor Card -->
+                    <div class="card bg-light border-0 text-start p-3 mb-4">
+                        <h6 class="fw-bold mb-1">{{ donation.food_name }}</h6>
+                        <div class="small text-muted mb-2">
+                            {{ donation.quantity }} {{ donation.get_quantity_unit_display }} &bull; Feeds ~{{ donation.servings_estimate }}
+                        </div>
+                        <div class="small border-top pt-2">
+                            <div><i class="bi bi-person me-1"></i>Donor: <strong>{{ donation.pickup_contact_name }}</strong></div>
+                            <div><i class="bi bi-geo-alt me-1 text-danger"></i>{{ donation.pickup_address }}</div>
+                        </div>
+                    </div>
+
+                    <!-- OTP Form -->
+                    <form method="post" id="otpForm">
+                        {% csrf_token %}
+
+                        <label class="form-label fw-bold mb-3">Enter 6-Digit Pickup OTP</label>
+
+                        <!-- Multi-Box Digit Inputs with Auto-Advance -->
+                        <div class="d-flex justify-content-center mb-3">
+                            <input type="text" name="otp_1" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" autofocus required>
+                            <input type="text" name="otp_2" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" name="otp_3" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" name="otp_4" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" name="otp_5" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                            <input type="text" name="otp_6" class="otp-input form-control text-center mx-1 fs-3 fw-bold" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
+                        </div>
+
+                        <!-- Fallback / Hidden unified field -->
+                        <input type="hidden" name="entered_otp" id="hidden_otp">
+
+                        <!-- Attempts and Expiry Badge -->
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-4 px-2">
+                            <span>
+                                <i class="bi bi-exclamation-circle me-1"></i>Attempts: {{ otp_record.attempts }}/{{ otp_record.max_attempts }}
+                            </span>
+                            <span>
+                                <i class="bi bi-clock me-1"></i>Expires: {{ otp_record.expires_at|date:"h:i A" }}
+                            </span>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2 fs-5 fw-semibold mb-3">
+                            <i class="bi bi-check-circle me-2"></i>Verify OTP & Confirm Pickup
+                        </button>
+                    </form>
+
+                    <a href="{% url 'employees:task_detail' assignment.id %}" class="btn btn-link text-muted btn-sm">
+                        Cancel & Return to Task
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.otp-input');
+    const hiddenOtp = document.getElementById('hidden_otp');
+    const form = document.getElementById('otpForm');
+
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', function(e) {
+            // Keep only digits
+            this.value = this.value.replace(/[^0-9]/g, '');
+
+            if (this.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+            updateHidden();
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+
+        // Handle Paste
+        input.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+            if (/^\d{6}$/.test(pasteData)) {
+                pasteData.split('').forEach((char, idx) => {
+                    if (inputs[idx]) inputs[idx].value = char;
+                });
+                inputs[inputs.length - 1].focus();
+                updateHidden();
+            }
+        });
+    });
+
+    function updateHidden() {
+        let code = '';
+        inputs.forEach(inp => code += inp.value);
+        hiddenOtp.value = code;
+    }
+
+    form.addEventListener('submit', function() {
+        updateHidden();
+    });
+});
+</script>
+{% endblock %}

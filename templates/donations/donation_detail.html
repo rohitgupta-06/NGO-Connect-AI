@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ donation.food_name }} - Details - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Dashboard</a></li>
+            {% if is_owner %}
+                <li class="breadcrumb-item"><a href="{% url 'donations:my_donations' %}">My Donations</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ donation.food_name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Status Banner -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="badge {% if donation.status == 'pending' %}bg-warning text-dark{% elif donation.status == 'accepted' or donation.status == 'employee_assigned' %}bg-primary{% elif donation.status == 'picked_up' or donation.status == 'out_for_delivery' %}bg-info text-dark{% elif donation.status == 'delivered' or donation.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %} fs-6 mb-2">
+                        Status: {{ donation.get_status_display }}
+                    </span>
+                    <h2 class="fw-bold mb-1">{{ donation.food_name }}</h2>
+                    <p class="text-muted small mb-0">
+                        Donation ID: #{{ donation.id }} &bull; Listed on {{ donation.created_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    {% if donation.status != 'pending' and donation.status != 'cancelled' and donation.status != 'rejected' %}
+                        <a href="{% url 'donations:track' donation.id %}" class="btn btn-success">
+                            <i class="bi bi-geo me-1"></i>Track Progress
+                        </a>
+                    {% endif %}
+                    {% if is_owner and donation.status == 'pending' or is_owner and donation.status == 'accepted' %}
+                        <a href="{% url 'donations:cancel' donation.id %}" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i>Cancel Listing
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PICKUP OTP DISPLAY BOX FOR DONOR -->
+    {% if is_owner and pickup_otp %}
+    <div class="card border-success border-2 shadow-sm mb-4 bg-success-subtle">
+        <div class="card-body p-4 text-center">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white text-success rounded-circle p-3 mb-2 shadow-sm">
+                <i class="bi bi-shield-lock-fill fs-2"></i>
+            </div>
+            <h4 class="fw-bold text-success mb-1">Your Pickup Verification OTP</h4>
+            <p class="text-muted mb-3">
+                Share this 6-digit code verbally with the NGO delivery personnel when they arrive to collect the food.
+            </p>
+            <div class="d-inline-block bg-white px-4 py-2 rounded border border-success">
+                <span class="display-5 fw-bold text-success letter-spacing-2">{{ pickup_otp.recipient_code }}</span>
+            </div>
+            <p class="small text-muted mt-2 mb-0">
+                <i class="bi bi-clock me-1"></i>Valid until {{ pickup_otp.expires_at|date:"h:i A" }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Left Column: Food Details & Images -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Food Item Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Category</label>
+                            <p class="fw-semibold mb-0">{{ donation.get_category_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Quantity Amount</label>
+                            <p class="fw-semibold mb-0">{{ donation.quantity }} {{ donation.get_quantity_unit_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Estimated People Fed</label>
+                            <p class="fw-semibold mb-0">{{ donation.servings_estimate }} Persons</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Perishable Urgency Level</label>
+                            <p class="fw-semibold mb-0">
+                                <span class="badge {% if donation.urgency == 'critical' %}bg-danger{% elif donation.urgency == 'high' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ donation.get_urgency_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Preparation Time</label>
+                            <p class="fw-semibold mb-0">{{ donation.preparation_datetime|date:"d M Y, h:i A" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Safe Consumption Deadline</label>
+                            <p class="fw-semibold mb-0 text-danger">
+                                <i class="bi bi-clock-history me-1"></i>{{ donation.expiry_datetime|date:"d M Y, h:i A" }}
+                                ({{ donation.hours_until_expiry }} hours remaining)
+                            </p>
+                        </div>
+                        {% if donation.storage_instructions %}
+                        <div class="col-12">
+                            <label class="text-muted small">Storage Instructions</label>
+                            <p class="mb-0 bg-light p-2 rounded">{{ donation.storage_instructions }}</p>
+                        </div>
+                        {% endif %}
+                        {% if donation.description %}
+                        <div class="col-12">
+                            <label class="text-muted small">Description</label>
+                            <p class="mb-0 text-muted">{{ donation.description }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Photos Gallery -->
+            {% if donation.images.all %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Uploaded Food Photos</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        {% for img in donation.images.all %}
+                        <div class="col-md-4 col-6">
+                            <a href="{{ img.image.url }}" target="_blank">
+                                <img src="{{ img.image.url }}" class="img-fluid rounded shadow-sm border" style="height: 180px; width: 100%; object-fit: cover;" alt="Food Image">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- AI Urgency Analysis Card -->
+            {% if donation.ai_analysis %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-robot text-success me-2"></i>AI Food Priority Analysis</h5>
+                    <span class="badge bg-success-subtle text-success">Score: {{ donation.ai_analysis.urgency_score }}/10</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="mb-2"><strong>Reasoning:</strong> {{ donation.ai_analysis.urgency_reasoning }}</p>
+                    {% if donation.ai_analysis.generated_description %}
+                    <p class="mb-3"><strong>Structured donation summary:</strong> {{ donation.ai_analysis.generated_description }}</p>
+                    {% endif %}
+                    {% if is_owner and donation.ai_analysis.recommended_ngos_json %}
+                    <div class="mb-3">
+                        <h6 class="fw-bold">Suggested NGOs</h6>
+                        <p class="small text-muted">Recommendations are logistics guidance only. The NGO manager reviews and accepts each donation.</p>
+                        {% for recommendation in donation.ai_analysis.recommended_ngos_json %}
+                        <div class="border rounded p-3 mb-2">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong>{{ recommendation.organization_name }}</strong>
+                                <span class="badge bg-success-subtle text-success">{{ recommendation.match_score }}% match</span>
+                            </div>
+                            <div class="small text-muted">{{ recommendation.city }}{% if recommendation.has_distance %} &middot; {{ recommendation.distance_km }} km{% endif %}</div>
+                            <div class="small mt-1">{{ recommendation.reasoning }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="alert alert-light border small text-muted mb-0">
+                        <i class="bi bi-info-circle me-1"></i>{{ donation.ai_analysis.safety_disclaimer }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Location & Assigned NGO Info -->
+        <div class="col-lg-4">
+            <!-- Pickup Address -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt text-success me-1"></i>Pickup Location</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="mb-1 fw-bold">{{ donation.pickup_contact_name }}</p>
+                    <p class="mb-2 text-muted small"><i class="bi bi-telephone me-1"></i>{{ donation.pickup_contact_phone }}</p>
+                    <p class="mb-1 text-muted small">{{ donation.pickup_address }}</p>
+                    <p class="mb-0 text-muted small">{{ donation.pickup_city }}, {{ donation.pickup_state }} - {{ donation.pickup_pincode }}</p>
+                </div>
+            </div>
+
+            <!-- Accepted NGO Info (If Accepted) -->
+            {% if donation.accepted_by_ngo %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-building text-primary me-1"></i>Assigned NGO</h5>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-1">{{ donation.accepted_by_ngo.organization_name }}</h6>
+                    <p class="small text-muted mb-1"><i class="bi bi-person me-1"></i>Coordinator: {{ donation.accepted_by_ngo.contact_person }}</p>
+                    <p class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i>{{ donation.accepted_by_ngo.phone }}</p>
+                    <p class="small text-muted mb-0"><i class="bi bi-geo me-1"></i>{{ donation.accepted_by_ngo.city }}, {{ donation.accepted_by_ngo.address }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Assigned Employee Details (If Assigned) -->
+            {% if assignment %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-truck text-info me-1"></i>Delivery Executive</h5>
+                </div>
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-1">{{ assignment.employee.user.get_full_name|default:assignment.employee.user.username }}</h6>
+                    <p class="small text-muted mb-1">Employee ID: <strong>{{ assignment.employee.employee_id }}</strong></p>
+                    <p class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i>{{ assignment.employee.phone }}</p>
+                    <p class="small text-muted mb-0">Vehicle: {{ assignment.employee.get_vehicle_type_display }} ({{ assignment.employee.vehicle_number }})</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

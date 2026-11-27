@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Delivery Monitoring - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-truck text-primary me-2"></i>Live Delivery Monitoring</h2>
+            <p class="text-muted mb-0">Real-time status of all active pickups and deliveries managed by your NGO</p>
+        </div>
+        <a href="{% url 'ngos:accepted_donations' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-list-check me-1"></i>All Accepted Donations
+        </a>
+    </div>
+
+    <!-- Active Deliveries Cards -->
+    {% if assignments %}
+        <div class="row g-4 mb-4">
+            {% for a in assignments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 border-top border-4 border-primary">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge {% if a.status == 'assigned' %}bg-primary{% elif a.status == 'pickup_in_progress' %}bg-warning text-dark{% elif a.status == 'picked_up' or a.status == 'out_for_delivery' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                {{ a.get_status_display }}
+                            </span>
+                            <span class="small text-muted">#{{ a.id }}</span>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">{{ a.donation.food_name }}</h5>
+                        <p class="text-muted small mb-3">
+                            {{ a.donation.quantity }} {{ a.donation.get_quantity_unit_display }} &bull; Feeds ~{{ a.donation.servings_estimate }}
+                        </p>
+
+                        <!-- Employee Info -->
+                        <div class="border rounded p-2 bg-light small mb-3">
+                            <div class="fw-semibold"><i class="bi bi-person me-1"></i>{{ a.employee.user.get_full_name|default:a.employee.user.username }}</div>
+                            <div class="text-muted">ID: {{ a.employee.employee_id }} &bull; {{ a.employee.get_vehicle_type_display }} ({{ a.employee.vehicle_number }})</div>
+                            <div class="text-muted"><i class="bi bi-telephone me-1"></i>{{ a.employee.phone }}</div>
+                        </div>
+
+                        <!-- Pickup Address -->
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-geo-alt me-1 text-danger"></i>Pickup: {{ a.donation.pickup_address }}, {{ a.donation.pickup_city }}
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex gap-2">
+                            <a href="{% url 'deliveries:view_ngo_delivery_otp' a.id %}" class="btn btn-outline-success btn-sm flex-grow-1">
+                                <i class="bi bi-key me-1"></i>View Delivery OTP
+                            </a>
+                            <a href="{% url 'donations:track' a.donation.id %}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="bi bi-geo me-1"></i>Live Map
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow-sm border-0 py-5 text-center">
+            <div class="card-body">
+                <i class="bi bi-truck display-4 text-muted"></i>
+                <h4 class="mt-3 text-muted">No deliveries currently in transit</h4>
+                <p class="text-muted small">Deliveries underway by your staff members will appear here in real time.</p>
+                <a href="{% url 'ngos:accepted_donations' %}" class="btn btn-primary btn-sm mt-2">
+                    View Accepted Donations
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

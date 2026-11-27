@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Staff Management - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-people text-primary me-2"></i>Staff & Volunteer Management</h2>
+            <p class="text-muted mb-0">Manage delivery executives and volunteers registered under {{ ngo_profile.organization_name }}</p>
+        </div>
+        <a href="{% url 'employees:add_employee' %}" class="btn btn-primary fw-semibold">
+            <i class="bi bi-person-plus me-1"></i>Add New Employee
+        </a>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            {% if employees %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Staff Name</th>
+                                <th>Contact</th>
+                                <th>Vehicle</th>
+                                <th>Duty Availability</th>
+                                <th>Account Status</th>
+                                <th>Active Tasks</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in employees %}
+                            <tr>
+                                <td><span class="badge bg-secondary-subtle text-dark fs-6">{{ emp.employee_id }}</span></td>
+                                <td>
+                                    <div class="fw-bold">{{ emp.user.get_full_name|default:emp.user.username }}</div>
+                                    <small class="text-muted">Username: {{ emp.user.username }}</small>
+                                </td>
+                                <td>
+                                    <div><i class="bi bi-telephone me-1 text-muted"></i>{{ emp.phone }}</div>
+                                    <small class="text-muted">{{ emp.user.email }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ emp.get_vehicle_type_display }}</div>
+                                    {% if emp.vehicle_number %}<small class="text-muted">{{ emp.vehicle_number }}</small>{% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'employees:toggle_availability' emp.id %}" class="btn btn-sm {% if emp.is_available %}btn-outline-success{% else %}btn-outline-secondary{% endif %}" title="Click to toggle duty status">
+                                        {% if emp.is_available %}
+                                            <i class="bi bi-circle-fill text-success me-1 small"></i>On Duty
+                                        {% else %}
+                                            <i class="bi bi-pause-circle text-muted me-1 small"></i>Off Duty
+                                        {% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'employees:toggle_status' emp.id %}" class="badge {% if emp.is_active %}bg-success{% else %}bg-danger{% endif %} text-decoration-none" title="Click to activate/deactivate">
+                                        {% if emp.is_active %}Active{% else %}Deactivated{% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ emp.active_tasks_count }} Active
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'employees:edit_employee' emp.id %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-pencil me-1"></i>Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-people display-4 text-muted"></i>
+                    <h5 class="mt-3 text-muted">No employees registered yet</h5>
+                    <p class="text-muted small">Register employees or volunteers to assign pickup and delivery tasks.</p>
+                    <a href="{% url 'employees:add_employee' %}" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-person-plus me-1"></i>Add First Employee
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

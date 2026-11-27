@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Requirements - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">NGO Food Requirements & Preferences</h2>
+            <p class="text-muted mb-0">Configure your organization's accepted categories and batch capacity for AI matching</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'ngos:available_donations' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i>Available Donations
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Requirement Form -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-plus-circle text-primary me-2"></i>Add Food Requirement</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Accepted Food Category</label>
+                            {{ form.food_category }}
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Min Quantity</label>
+                                {{ form.min_quantity }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Max Quantity</label>
+                                {{ form.max_quantity }}
+                                {% if form.max_quantity.errors %}
+                                    <div class="text-danger small mt-1">{{ form.max_quantity.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Demand Urgency</label>
+                            {{ form.urgency_level }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dietary & Handling Criteria (Optional)</label>
+                            {{ form.notes }}
+                        </div>
+
+                        <div class="form-check mb-4">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Actively Accept Donations in this Category
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                            Save Requirement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Requirements Table -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Configured Acceptance Rules</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if requirements %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Batch Range</th>
+                                        <th>Demand</th>
+                                        <th>Active</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in requirements %}
+                                    <tr>
+                                        <td class="fw-bold">
+                                            {{ r.get_food_category_display }}
+                                            {% if r.notes %}<br><small class="text-muted">{{ r.notes }}</small>{% endif %}
+                                        </td>
+                                        <td>{{ r.min_quantity }} - {{ r.max_quantity }}</td>
+                                        <td>
+                                            <span class="badge {% if r.urgency_level == 'critical' %}bg-danger{% elif r.urgency_level == 'high' %}bg-warning text-dark{% else %}bg-light text-dark border{% endif %}">
+                                                {{ r.get_urgency_level_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if r.is_active %}
+                                                <span class="badge bg-success">Yes</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Paused</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{% url 'ngos:delete_requirement' r.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Remove this requirement?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-sliders fs-1"></i>
+                            <h6 class="mt-2 mb-1">No custom requirements set</h6>
+                            <p class="small text-muted mb-0">Configure your accepted categories to optimize AI matching.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

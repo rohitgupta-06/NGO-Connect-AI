@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Accept Donation - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 border-top border-4 border-success">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="bg-success-subtle text-success rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-2">
+                            <i class="bi bi-check-circle-fill fs-1"></i>
+                        </div>
+                        <h3 class="fw-bold">Confirm Donation Acceptance</h3>
+                        <p class="text-muted small">
+                            By accepting this donation, your NGO commits to assigning a staff member to collect and distribute this food.
+                        </p>
+                    </div>
+
+                    <!-- Food Summary Box -->
+                    <div class="card bg-light border-0 mb-4 p-3">
+                        <h5 class="fw-bold mb-1">{{ donation.food_name }}</h5>
+                        <p class="text-muted small mb-2">
+                            Category: <strong>{{ donation.get_category_display }}</strong> &bull;
+                            Quantity: <strong>{{ donation.quantity }} {{ donation.get_quantity_unit_display }}</strong> &bull;
+                            Feeds: ~{{ donation.servings_estimate }} people
+                        </p>
+                        <div class="small">
+                            <div><i class="bi bi-geo-alt text-danger me-1"></i>{{ donation.pickup_address }}, {{ donation.pickup_city }}</div>
+                            <div class="text-danger"><i class="bi bi-clock me-1"></i>Expires in: <strong>{{ donation.hours_until_expiry }} hours</strong> ({{ donation.expiry_datetime|date:"h:i A" }})</div>
+                        </div>
+                    </div>
+
+                    <!-- AI Match Note -->
+                    <div class="alert alert-success border-success small mb-4">
+                        <i class="bi bi-robot me-1"></i><strong>AI Match Assessment:</strong> {{ match_info.reasoning }}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'ngos:available_donations' %}" class="btn btn-outline-secondary">
+                                Back to Feed
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 py-2 fw-semibold">
+                                <i class="bi bi-check-lg me-1"></i>Confirm & Accept Donation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

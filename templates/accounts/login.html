@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-heart-pulse-fill text-success fs-1"></i>
+                        <h3 class="fw-bold mt-2">Welcome Back</h3>
+                        <p class="text-muted small">Log in to manage your donations, pickups, and deliveries</p>
+                    </div>
+
+                    <form method="post" action="{% url 'accounts:login' %}{% if next %}?next={{ next }}{% endif %}" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Username or Email</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.username.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.password.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2 fs-5 fw-semibold mb-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="text-muted mb-2">Don't have an account yet?</p>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-success btn-sm px-3">
+                            Register as Donor or NGO
+                        </a>
+                    </div>
+
+                    <div class="alert alert-light border small mt-4 mb-0 text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        <strong>NGO Employees:</strong> Your login credentials are created directly by your NGO Manager. Please contact your manager if you need an account.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

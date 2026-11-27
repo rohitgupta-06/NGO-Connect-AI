@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Notifications</h2>
+            <p class="text-muted mb-0">{{ unread_count }} unread notification(s)</p>
+        </div>
+        {% if unread_count %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-success">Mark all as read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="btn-group mb-3" role="group" aria-label="Notification filter">
+        <a class="btn {% if not unread_filter %}btn-success{% else %}btn-outline-success{% endif %}"
+           href="{% url 'notifications:list' %}">All</a>
+        <a class="btn {% if unread_filter == '1' %}btn-success{% else %}btn-outline-success{% endif %}"
+           href="{% url 'notifications:list' %}?unread=1">Unread</a>
+    </div>
+
+    {% if page_obj.object_list %}
+    <div class="list-group shadow-sm">
+        {% for notification in page_obj %}
+        <div class="list-group-item p-3 {% if not notification.is_read %}border-start border-4 border-success{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h5 class="fw-semibold mb-0">{{ notification.title }}</h5>
+                        {% if not notification.is_read %}
+                        <span class="badge bg-success">New</span>
+                        {% endif %}
+                    </div>
+                    <p class="mb-1">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.get_notification_type_display }} &middot; {{ notification.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+                {% if notification.link %}
+                <form method="post" action="{% url 'notifications:open' notification.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Open</button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'notifications:open' notification.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4" aria-label="Notification pages">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{% if unread_filter %}unread={{ unread_filter }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?{% if unread_filter %}unread={{ unread_filter }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h4 class="text-muted">No notifications to show</h4>
+            <p class="text-muted mb-0">Updates about your donations and delivery tasks will appear here.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

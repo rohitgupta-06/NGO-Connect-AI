@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}My Donations - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">My Food Donations</h2>
+            <p class="text-muted mb-0">Track all your food donation listings and their real-time pickup status</p>
+        </div>
+        <a href="{% url 'donations:create' %}" class="btn btn-success fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i>Donate Food
+        </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'all' %}active bg-success{% else %}text-dark{% endif %}" href="?status=all">
+                All Listings <span class="badge bg-light text-dark ms-1">{{ counts.all }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'active' %}active bg-success{% else %}text-dark{% endif %}" href="?status=active">
+                Active / In-Progress <span class="badge bg-light text-dark ms-1">{{ counts.active }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'completed' %}active bg-success{% else %}text-dark{% endif %}" href="?status=completed">
+                Delivered <span class="badge bg-light text-dark ms-1">{{ counts.completed }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'cancelled' %}active bg-success{% else %}text-dark{% endif %}" href="?status=cancelled">
+                Cancelled / Rejected <span class="badge bg-light text-dark ms-1">{{ counts.cancelled }}</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Donations List -->
+    {% if donations %}
+        <div class="row g-4">
+            {% for donation in donations %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 donation-card">
+                    {% if donation.images.all %}
+                        <img src="{{ donation.images.all.0.image.url }}" class="card-img-top donation-image" alt="{{ donation.food_name }}">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 180px;">
+                            <i class="bi bi-card-image fs-1 text-secondary"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge {% if donation.status == 'pending' %}bg-warning text-dark{% elif donation.status == 'accepted' or donation.status == 'employee_assigned' %}bg-primary{% elif donation.status == 'picked_up' or donation.status == 'out_for_delivery' %}bg-info text-dark{% elif donation.status == 'delivered' or donation.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ donation.get_status_display }}
+                            </span>
+                            <span class="badge {% if donation.urgency == 'critical' %}bg-danger{% elif donation.urgency == 'high' %}bg-warning text-dark{% else %}bg-light text-dark border{% endif %}">
+                                <i class="bi bi-clock me-1"></i>{{ donation.hours_until_expiry }}h left
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">{{ donation.food_name }}</h5>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-tag me-1"></i>{{ donation.get_category_display }} &bull;
+                            <strong>{{ donation.quantity }} {{ donation.get_quantity_unit_display }}</strong>
+                        </p>
+
+                        <div class="small text-muted mb-3">
+                            <div><i class="bi bi-geo-alt me-1 text-success"></i>{{ donation.pickup_city }}</div>
+                            {% if donation.accepted_by_ngo %}
+                                <div><i class="bi bi-building me-1 text-primary"></i>Accepted by: <strong>{{ donation.accepted_by_ngo.organization_name }}</strong></div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'donations:detail' donation.id %}" class="btn btn-outline-success btn-sm">
+                                View Details
+                            </a>
+                            {% if donation.status != 'pending' and donation.status != 'cancelled' and donation.status != 'rejected' %}
+                                <a href="{% url 'donations:track' donation.id %}" class="btn btn-success btn-sm">
+                                    <i class="bi bi-geo me-1"></i>Track Pickup
+                                </a>
+                            {% elif donation.status == 'pending' or donation.status == 'accepted' %}
+                                <a href="{% url 'donations:cancel' donation.id %}" class="btn btn-outline-danger btn-sm">
+                                    Cancel
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow-sm border-0 py-5 text-center">
+            <div class="card-body">
+                <i class="bi bi-box-seam display-3 text-muted"></i>
+                <h4 class="mt-3 text-muted">No donations found in this category</h4>
+                <p class="text-muted small">You haven't listed any food donations here yet.</p>
+                <a href="{% url 'donations:create' %}" class="btn btn-success mt-2">
+                    <i class="bi bi-plus-circle me-1"></i>Create First Donation
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

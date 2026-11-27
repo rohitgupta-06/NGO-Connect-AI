@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}NGO Manager Dashboard - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-building text-primary me-2"></i>{{ user.ngo_profile.organization_name }}
+            </h2>
+            <p class="text-muted mb-0">
+                Reg: {{ user.ngo_profile.registration_number }} &bull; City: {{ user.ngo_profile.city }} &bull; Daily Cap: {{ user.ngo_profile.capacity_kg_per_day }} KG
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+            <a href="{% url 'ai_services:insights' %}" class="btn btn-outline-success">
+                <i class="bi bi-graph-up me-1"></i>AI Insights
+            </a>
+            <a href="{% url 'ngos:manage_requirements' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-sliders me-1"></i>Preferences
+            </a>
+            <a href="{% url 'ngos:available_donations' %}" class="btn btn-primary fw-semibold">
+                <i class="bi bi-box me-1"></i>Available Feed
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-primary">{{ available_count }}</div>
+                        <div class="stat-label">Pending Donations</div>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-success">{{ accepted_count }}</div>
+                        <div class="stat-label">Accepted Donations</div>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-check2-all"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-info">{{ active_staff_count }}</div>
+                        <div class="stat-label">Active Staff ({{ available_staff_count }} Available)</div>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-warning">{{ transit_count }}</div>
+                        <div class="stat-label">In-Progress Deliveries</div>
+                    </div>
+                    <div class="stat-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Row: Incoming Available Donations vs Accepted -->
+    <div class="row g-4">
+        <!-- Incoming Available Donations -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-inbox text-primary me-2"></i>Available Donations to Accept</h5>
+                    <a href="{% url 'ngos:available_donations' %}" class="small text-decoration-none">View All Feed &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_available %}
+                        <div class="list-group list-group-flush">
+                            {% for d in recent_available %}
+                            <div class="list-group-item p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h6 class="fw-bold mb-0">
+                                        <a href="{% url 'donations:detail' d.id %}" class="text-dark text-decoration-none">
+                                            {{ d.food_name }}
+                                        </a>
+                                    </h6>
+                                    <span class="badge {% if d.urgency == 'critical' %}bg-danger{% elif d.urgency == 'high' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                        {{ d.hours_until_expiry }}h left
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    {{ d.quantity }} {{ d.get_quantity_unit_display }} &bull; {{ d.pickup_city }} &bull; Feeds ~{{ d.servings_estimate }}
+                                </p>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'donations:detail' d.id %}" class="btn btn-outline-secondary btn-sm">Details</a>
+                                    <a href="{% url 'ngos:accept_donation' d.id %}" class="btn btn-success btn-sm">Accept</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-check2-circle display-4 text-success"></i>
+                            <h6 class="mt-2">No pending donations in queue</h6>
+                            <p class="small text-muted mb-0">All available food donations have been accepted or fulfilled.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Accepted Donations -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-box-seam text-success me-2"></i>Accepted Donations</h5>
+                    <a href="{% url 'ngos:accepted_donations' %}" class="small text-decoration-none">Manage Deliveries &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_accepted %}
+                        <div class="list-group list-group-flush">
+                            {% for d in recent_accepted %}
+                            <div class="list-group-item p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h6 class="fw-bold mb-0">{{ d.food_name }}</h6>
+                                    <span class="badge {% if d.status == 'accepted' %}bg-primary{% elif d.status == 'delivered' %}bg-success{% else %}bg-info text-dark{% endif %}">
+                                        {{ d.get_status_display }}
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    {{ d.quantity }} {{ d.get_quantity_unit_display }} &bull; {{ d.pickup_city }}
+                                </p>
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if not d.delivery_assignment %}
+                                        <a href="{% url 'employees:assign_delivery' d.id %}" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-person-plus me-1"></i>Assign Staff
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'donations:track' d.id %}" class="btn btn-outline-success btn-sm">
+                                            Track
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <h6 class="mt-2">No accepted donations yet</h6>
+                            <p class="small text-muted mb-0">Browse the available feed to accept donations.</p>
+                            <a href="{% url 'ngos:available_donations' %}" class="btn btn-primary btn-sm mt-2">
+                                Browse Feed
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Register NGO Organization - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary-subtle rounded-circle p-3 me-3">
+                            <i class="bi bi-building text-primary fs-3"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-1">NGO Organization Registration</h3>
+                            <p class="text-muted small mb-0">Register your NGO to receive food donations and coordinate
+                                deliveries</p>
+                        </div>
+                    </div>
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">Manager Login Account</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Manager Username <span class="text-danger">*</span></label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.0 }}
+                                </div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Manager / Official Email <span
+                                        class="text-danger">*</span></label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Password <span class="text-danger">*</span></label>
+                                {{ form.password }}
+                                {% if form.password.errors %}<div class="text-danger small">{{ form.password.errors.0 }}
+                                </div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                                {{ form.confirm_password }}
+                                {% if form.confirm_password.errors %}<div class="text-danger small">{{
+                                    form.confirm_password.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">NGO Details & Operational Capacity</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label">Official Organization Name <span
+                                        class="text-danger">*</span></label>
+                                {{ form.organization_name }}
+                                {% if form.organization_name.errors %}<div class="text-danger small">{{
+                                    form.organization_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Registration Number <span class="text-danger">*</span></label>
+                                {{ form.registration_number }}
+                                {% if form.registration_number.errors %}<div class="text-danger small">{{
+                                    form.registration_number.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Authorized Contact Person <span
+                                        class="text-danger">*</span></label>
+                                {{ form.contact_person }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Official Phone <span class="text-danger">*</span></label>
+                                {{ form.phone }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Drop-off / Central Office Address <span
+                                        class="text-danger">*</span></label>
+                                {{ form.address }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City <span class="text-danger">*</span></label>
+                                {{ form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State <span class="text-danger">*</span></label>
+                                {{ form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                                {{ form.pincode }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Daily Capacity (in KG) <span
+                                        class="text-danger">*</span></label>
+                                {{ form.capacity_kg_per_day }}
+                                <div class="form-text small">Food capacity your NGO can safely receive and distribute
+                                    daily.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Operating Hours</label>
+                                {{ form.operating_hours }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'accounts:register' %}" class="text-muted text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i>Back to Role Selection
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                                Complete NGO Registration <i class="bi bi-check-lg ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

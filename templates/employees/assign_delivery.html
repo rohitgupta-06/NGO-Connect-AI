@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Delivery Staff - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:ngo_overview' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'ngos:accepted_donations' %}">Accepted Donations</a></li>
+            <li class="breadcrumb-item active">Assign Staff</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-4 border-top border-4 border-primary">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-primary fs-6 mb-2">Accepted by {{ ngo_profile.organization_name }}</span>
+                    <h3 class="fw-bold mb-1">Assign Delivery Executive</h3>
+                    <p class="text-muted small mb-0">Select an available employee or volunteer to collect this food donation</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge {% if donation.urgency == 'critical' %}bg-danger{% elif donation.urgency == 'high' %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6 px-3 py-2">
+                        <i class="bi bi-clock me-1"></i>Urgency: {{ donation.get_urgency_display }} ({{ donation.hours_until_expiry }}h left)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Food Donation Summary -->
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-box-seam text-primary me-2"></i>Donation Details</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="text-muted small">Food Item</label>
+                    <p class="fw-bold mb-0">{{ donation.food_name }}</p>
+                </div>
+                <div class="col-md-3">
+                    <label class="text-muted small">Quantity Amount</label>
+                    <p class="fw-bold mb-0">{{ donation.quantity }} {{ donation.get_quantity_unit_display }} (~{{ donation.servings_estimate }} people)</p>
+                </div>
+                <div class="col-md-5">
+                    <label class="text-muted small">Pickup Location</label>
+                    <p class="fw-bold mb-0 text-danger"><i class="bi bi-geo-alt-fill me-1"></i>{{ donation.pickup_address }}, {{ donation.pickup_city }}</p>
+                    <small class="text-muted">Contact: {{ donation.pickup_contact_name }} ({{ donation.pickup_contact_phone }})</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Smart Employee Ranking & Selection -->
+    <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-robot text-success me-2"></i>AI Smart Employee Recommendations
+                </h5>
+                <span class="badge bg-success-subtle text-success">Ranked by Proximity, Availability & Workload</span>
+            </div>
+            <div class="card-body p-4">
+                {% if ranked_employees %}
+                    <p class="text-muted small mb-3">
+                        Our AI algorithm analyzes real-time staff on-duty availability, distance from donor, vehicle capacity, and existing task workload to suggest the best match. The NGO manager must approve the final assignment.
+                    </p>
+                    {% if not available_employee_count %}
+                    <div class="alert alert-warning">No active employee is currently available. Mark an employee available before dispatching this donation.</div>
+                    {% endif %}
+
+                    <div class="list-group">
+                        {% for item in ranked_employees %}
+                        {% with emp=item.employee %}
+                        <label class="list-group-item list-group-item-action p-3 mb-2 rounded border {% if forloop.first and item.is_recommended %}border-success border-2 bg-success-subtle bg-opacity-10{% endif %}">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div class="form-check d-flex align-items-center">
+                                    <input class="form-check-input me-3 fs-5" type="radio" name="employee_id" value="{{ emp.id }}" id="emp_{{ emp.id }}" {% if forloop.first and emp.is_available %}checked{% endif %} {% if not emp.is_available %}disabled{% endif %} required>
+                                    <div>
+                                        <div class="fw-bold fs-5 text-dark">
+                                            {{ emp.user.get_full_name|default:emp.user.username }}
+                                            <span class="badge bg-secondary-subtle text-dark ms-1 small">{{ emp.employee_id }}</span>
+                                            {% if forloop.first and item.is_recommended %}
+                                                <span class="badge bg-success ms-2"><i class="bi bi-star-fill me-1 small"></i>Best Match</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-telephone me-1"></i>{{ emp.phone }} &bull;
+                                            Vehicle: <strong>{{ emp.get_vehicle_type_display }}</strong> ({{ emp.vehicle_number|default:"No vehicle reg" }})
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+                                    <span class="badge {% if item.suitability_score >= 80 %}bg-success{% elif item.suitability_score >= 60 %}bg-primary{% else %}bg-secondary{% endif %} fs-6 mb-1">
+                                        {{ item.suitability_score }}% Match
+                                    </span>
+                                    <div class="small text-muted">
+                                        {% if emp.is_available %}
+                                            <span class="text-success fw-semibold"><i class="bi bi-circle-fill small me-1"></i>On Duty</span>
+                                        {% else %}
+                                            <span class="text-muted"><i class="bi bi-pause-circle small me-1"></i>Off Duty</span>
+                                        {% endif %}
+                                        &bull; {{ item.active_tasks }} Active Tasks &bull;
+                                        {% if item.has_distance %}<strong>{{ item.distance_km }} km away</strong>{% else %}<strong>Distance unavailable</strong>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Reasoning Box -->
+                            <div class="alert alert-light border small text-muted mt-2 mb-0 p-2">
+                                <i class="bi bi-info-circle me-1 text-primary"></i><strong>AI Assessment:</strong> {{ item.reasoning }}
+                            </div>
+                        </label>
+                        {% endwith %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
+                        <h5 class="mt-2">No active employees found</h5>
+                        <p class="small text-muted">Please add employees to your NGO before assigning tasks.</p>
+                        <a href="{% url 'employees:add_employee' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-person-plus me-1"></i>Add Employee
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if ranked_employees %}
+        <!-- Manager Notes & Dispatch Action -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Pickup Instructions for Employee (Optional)</label>
+                    <textarea name="pickup_notes" class="form-control" rows="2" placeholder="e.g. Please carry insulated crate; ask for security at gate 2; verify packaging before loading..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{% url 'ngos:accepted_donations' %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success px-4 py-2 fs-5 fw-semibold" {% if not available_employee_count %}disabled{% endif %}>
+                        <i class="bi bi-check-circle me-1"></i>Approve & Dispatch Assignment
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

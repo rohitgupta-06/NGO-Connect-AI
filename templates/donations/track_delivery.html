@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Delivery - {{ donation.food_name }} - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'donations:detail' donation.id %}">{{ donation.food_name }}</a></li>
+            <li class="active breadcrumb-item">Live Tracking</li>
+        </ol>
+    </nav>
+
+    <!-- Header Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold mb-1"><i class="bi bi-truck text-success me-2"></i>Delivery Tracking</h3>
+                    <p class="text-muted small mb-0">Donation: <strong>{{ donation.food_name }}</strong> ({{ donation.quantity }} {{ donation.get_quantity_unit_display }})</p>
+                </div>
+                <div>
+                    <span class="badge {% if donation.status == 'delivered' or donation.status == 'completed' %}bg-success{% elif donation.status == 'picked_up' or donation.status == 'out_for_delivery' %}bg-info text-dark{% else %}bg-primary{% endif %} fs-6 px-3 py-2">
+                        {{ donation.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PICKUP OTP BOX (Visible to Donor when assignment is pending pickup) -->
+    {% if pickup_otp %}
+    <div class="alert alert-success border-success shadow-sm text-center mb-4 p-4">
+        <h4 class="fw-bold mb-1"><i class="bi bi-key-fill me-2"></i>Donor Pickup OTP: <span class="badge bg-success fs-3">{{ pickup_otp.recipient_code }}</span></h4>
+        <p class="small mb-0 text-muted">Please provide this 6-digit OTP code to the assigned delivery person when they arrive at the pickup location.</p>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Left: Interactive Leaflet Map -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-map text-success me-2"></i>Route Map</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div id="trackingMap" class="map-container" style="height: 450px;"></div>
+                </div>
+                <div class="card-footer bg-white small text-muted">
+                    <span class="me-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Pickup: {{ donation.pickup_city }}</span>
+                    {% if donation.accepted_by_ngo %}
+                        <span><i class="bi bi-building text-primary me-1"></i>Destination: {{ donation.accepted_by_ngo.organization_name }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Status Timeline & Tracking Logs -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-2"></i>Delivery Timeline</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="delivery-timeline">
+                        <!-- Step 1: Created -->
+                        <div class="timeline-item completed">
+                            <h6 class="fw-bold mb-0">Donation Listed</h6>
+                            <p class="text-muted small mb-0">{{ donation.created_at|date:"d M Y, h:i A" }}</p>
+                        </div>
+
+                        <!-- Step 2: Accepted -->
+                        <div class="timeline-item {% if donation.accepted_by_ngo %}completed{% endif %}">
+                            <h6 class="fw-bold mb-0">Accepted by NGO</h6>
+                            {% if donation.accepted_by_ngo %}
+                                <p class="text-muted small mb-0">{{ donation.accepted_by_ngo.organization_name }}</p>
+                            {% else %}
+                                <p class="text-muted small mb-0">Waiting for NGO review</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Step 3: Assigned -->
+                        <div class="timeline-item {% if assignment %}completed{% endif %}">
+                            <h6 class="fw-bold mb-0">Employee Assigned</h6>
+                            {% if assignment %}
+                                <p class="text-muted small mb-0">{{ assignment.employee.user.get_full_name|default:assignment.employee.user.username }} ({{ assignment.assigned_at|date:"h:i A" }})</p>
+                            {% else %}
+                                <p class="text-muted small mb-0">Pending staff dispatch</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Step 4: Picked Up -->
+                        <div class="timeline-item {% if donation.status == 'picked_up' or donation.status == 'out_for_delivery' or donation.status == 'delivered' or donation.status == 'completed' %}completed{% endif %}">
+                            <h6 class="fw-bold mb-0">Food Collected (OTP Verified)</h6>
+                            {% if assignment.picked_up_at %}
+                                <p class="text-muted small mb-0">{{ assignment.picked_up_at|date:"d M Y, h:i A" }}</p>
+                            {% else %}
+                                <p class="text-muted small mb-0">Awaiting donor pickup verification</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Step 5: Delivered -->
+                        <div class="timeline-item {% if donation.status == 'delivered' or donation.status == 'completed' %}completed{% endif %}">
+                            <h6 class="fw-bold mb-0">Delivered to NGO</h6>
+                            {% if assignment.delivered_at %}
+                                <p class="text-muted small mb-0">{{ assignment.delivered_at|date:"d M Y, h:i A" }}</p>
+                            {% else %}
+                                <p class="text-muted small mb-0">In transit to destination</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Breadcrumb Logs -->
+                    {% if tracking_logs %}
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-3">Live Log History</h6>
+                        <ul class="list-group list-group-flush small">
+                            {% for log in tracking_logs %}
+                            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ log.status }}</strong>
+                                    {% if log.location_note %}<br><span class="text-muted">{{ log.location_note }}</span>{% endif %}
+                                </div>
+                                <span class="text-muted">{{ log.timestamp|date:"h:i A" }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Leaflet Map
+    const pickupLat = {{ donation.pickup_latitude|default:19.0760 }};
+    const pickupLng = {{ donation.pickup_longitude|default:72.8777 }};
+
+    const map = L.map('trackingMap').setView([pickupLat, pickupLng], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Pickup Marker
+    const pickupMarker = L.marker([pickupLat, pickupLng])
+        .addTo(map)
+        .bindPopup("<strong>Pickup Location</strong><br>{{ donation.food_name }}")
+        .openPopup();
+
+    {% if donation.accepted_by_ngo and donation.accepted_by_ngo.latitude %}
+    const ngoLat = {{ donation.accepted_by_ngo.latitude }};
+    const ngoLng = {{ donation.accepted_by_ngo.longitude }};
+
+    const ngoMarker = L.marker([ngoLat, ngoLng])
+        .addTo(map)
+        .bindPopup("<strong>Destination NGO</strong><br>{{ donation.accepted_by_ngo.organization_name }}");
+
+    // Route line
+    const latlngs = [
+        [pickupLat, pickupLng],
+        [ngoLat, ngoLng]
+    ];
+    const polyline = L.polyline(latlngs, {color: '#198754', weight: 4, opacity: 0.8, dashArray: '8, 8'}).addTo(map);
+    map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+    {% endif %}
+});
+</script>
+{% endblock %}

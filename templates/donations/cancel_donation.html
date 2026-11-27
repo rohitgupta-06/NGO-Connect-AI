@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Donation - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 border-top border-4 border-danger">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+                        <h3 class="fw-bold mt-2">Cancel Donation Listing</h3>
+                        <p class="text-muted small">Are you sure you want to cancel this donation?</p>
+                    </div>
+
+                    <div class="alert alert-light border mb-4">
+                        <h6 class="fw-bold mb-1">{{ donation.food_name }}</h6>
+                        <p class="text-muted small mb-0">Quantity: {{ donation.quantity }} {{ donation.get_quantity_unit_display }} &bull; Listed on {{ donation.created_at|date:"d M Y" }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label">Reason for cancellation (optional):</label>
+                            <textarea name="reason" class="form-control" rows="3" placeholder="e.g. Food spoiled, consumed locally, incorrect quantity..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'donations:detail' donation.id %}" class="btn btn-outline-secondary">
+                                Keep Donation
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4">
+                                Confirm Cancellation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

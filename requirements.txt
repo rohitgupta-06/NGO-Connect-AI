@@ -1,0 +1,4 @@
+django>=5.1,<7.0
+pillow>=10.0
+gunicorn>=21.2
+whitenoise>=6.5

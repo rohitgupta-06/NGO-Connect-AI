@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Profile Navigation / Summary Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 text-center p-4">
+                <div class="card-body">
+                    <div class="bg-success-subtle rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        {% if profile.is_donor %}
+                            <i class="bi bi-person-heart text-success fs-1"></i>
+                        {% elif profile.is_ngo_manager %}
+                            <i class="bi bi-building text-primary fs-1"></i>
+                        {% else %}
+                            <i class="bi bi-person-badge text-info fs-1"></i>
+                        {% endif %}
+                    </div>
+
+                    <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                    <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 mb-3">
+                        {{ profile.get_role_display|default:"User" }}
+                    </span>
+
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-envelope me-1"></i>{{ user.email }}
+                    </p>
+
+                    <hr class="my-3">
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-key me-1"></i>Change Password
+                        </a>
+                        <a href="{% url 'accounts:redirect_after_login' %}" class="btn btn-success btn-sm">
+                            <i class="bi bi-speedometer2 me-1"></i>Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Edit Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <h4 class="fw-bold mb-4 border-bottom pb-2">Edit Profile Information</h4>
+
+                    {% if profile.is_donor and donor_form %}
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                {{ donor_form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                {{ donor_form.last_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address</label>
+                                {{ donor_form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                {{ donor_form.phone }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Donor Type</label>
+                                {{ donor_form.donor_type }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Organization Name</label>
+                                {{ donor_form.organization_name }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Pickup Address</label>
+                                {{ donor_form.address }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                {{ donor_form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                {{ donor_form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pincode</label>
+                                {{ donor_form.pincode }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Latitude</label>
+                                {{ donor_form.latitude }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Longitude</label>
+                                {{ donor_form.longitude }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Profile Avatar</label>
+                                {{ donor_form.avatar }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success mt-4 px-4 py-2">
+                            <i class="bi bi-save me-1"></i>Save Profile Changes
+                        </button>
+                    </form>
+
+                    {% elif profile.is_ngo_manager and ngo_form %}
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Organization Name</label>
+                                {{ ngo_form.organization_name }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Registration No.</label>
+                                {{ ngo_form.registration_number }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person</label>
+                                {{ ngo_form.contact_person }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Phone</label>
+                                {{ ngo_form.phone }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                {{ ngo_form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Daily Capacity (KG)</label>
+                                {{ ngo_form.capacity_kg_per_day }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Address</label>
+                                {{ ngo_form.address }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                {{ ngo_form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State</label>
+                                {{ ngo_form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pincode</label>
+                                {{ ngo_form.pincode }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Operating Hours</label>
+                                {{ ngo_form.operating_hours }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Logo</label>
+                                {{ ngo_form.logo }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-4 px-4 py-2">
+                            <i class="bi bi-save me-1"></i>Save NGO Profile
+                        </button>
+                    </form>
+
+                    {% else %}
+                    <!-- Employee Profile View -->
+                    <div class="alert alert-light border">
+                        <h5 class="fw-bold mb-2">Employee Account Information</h5>
+                        <p class="text-muted mb-1"><strong>Employee ID:</strong> {{ user.employee_profile.employee_id }}</p>
+                        <p class="text-muted mb-1"><strong>Assigned NGO:</strong> {{ user.employee_profile.ngo.organization_name }}</p>
+                        <p class="text-muted mb-1"><strong>Vehicle:</strong> {{ user.employee_profile.get_vehicle_type_display }} ({{ user.employee_profile.vehicle_number }})</p>
+                        <p class="text-muted mb-0"><strong>Phone:</strong> {{ user.employee_profile.phone }}</p>
+                        <hr>
+                        <small class="text-muted">To update your official employee records, please contact your NGO Manager.</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

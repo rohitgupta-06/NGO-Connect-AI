@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Donation History & Impact - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Donation History & Impact</h2>
+            <p class="text-muted mb-0">Your completed food donations and community impact record</p>
+        </div>
+        <a href="{% url 'donations:create' %}" class="btn btn-success fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i>New Donation
+        </a>
+    </div>
+
+    <!-- Impact Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-success">{{ delivered_count }}</div>
+                        <div class="stat-label">Completed Deliveries</div>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-primary">{{ total_meals }}</div>
+                        <div class="stat-label">People Fed (Estimated)</div>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card stat-card bg-white border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-value text-info">{{ donations.count }}</div>
+                        <div class="stat-label">Total Past Records</div>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-archive"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Archived Records</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if donations %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>People Fed</th>
+                                <th>Recipient NGO</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in donations %}
+                            <tr>
+                                <td class="fw-bold">{{ d.food_name }}</td>
+                                <td>{{ d.get_category_display }}</td>
+                                <td>{{ d.quantity }} {{ d.get_quantity_unit_display }}</td>
+                                <td>{{ d.servings_estimate }}</td>
+                                <td>
+                                    {% if d.accepted_by_ngo %}
+                                        {{ d.accepted_by_ngo.organization_name }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ d.created_at|date:"d M Y" }}</td>
+                                <td>
+                                    <span class="badge {% if d.status == 'delivered' or d.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {{ d.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'donations:detail' d.id %}" class="btn btn-outline-secondary btn-sm">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2 mb-0">No past donation history found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

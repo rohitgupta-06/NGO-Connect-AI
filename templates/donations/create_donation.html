@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Food Donation - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:donor_overview' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'donations:my_donations' %}">My Donations</a></li>
+                    <li class="breadcrumb-item active">New Donation</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 me-3">
+                            <i class="bi bi-box-seam fs-2"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-1">List a Food Donation</h3>
+                            <p class="text-muted small mb-0">Fill in the food details below. Our AI matching system will notify the most suitable nearby NGOs.</p>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Section 1: Food Details -->
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="bi bi-card-checklist me-1"></i>Food Information
+                        </h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label">Food Item Name <span class="text-danger">*</span></label>
+                                {{ form.food_name }}
+                                {% if form.food_name.errors %}<div class="text-danger small">{{ form.food_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Food Category <span class="text-danger">*</span></label>
+                                {{ form.category }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Quantity Amount <span class="text-danger">*</span></label>
+                                {{ form.quantity }}
+                                {% if form.quantity.errors %}<div class="text-danger small">{{ form.quantity.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Measurement Unit <span class="text-danger">*</span></label>
+                                {{ form.quantity_unit }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Estimated People Fed <span class="text-danger">*</span></label>
+                                {{ form.servings_estimate }}
+                                <div class="form-text small">Approximate number of persons.</div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Preparation and Safe Expiry Deadlines -->
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="bi bi-clock-history me-1"></i>Safety Timestamps
+                        </h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Preparation / Cooking Time <span class="text-danger">*</span></label>
+                                {{ form.preparation_datetime }}
+                                {% if form.preparation_datetime.errors %}<div class="text-danger small">{{ form.preparation_datetime.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Safe Consumption Deadline (Expiry) <span class="text-danger">*</span></label>
+                                {{ form.expiry_datetime }}
+                                {% if form.expiry_datetime.errors %}<div class="text-danger small">{{ form.expiry_datetime.errors.0 }}</div>{% endif %}
+                                <div class="form-text small text-muted">Latest time this food is safe to consume.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Storage & Handling Instructions</label>
+                                {{ form.storage_instructions }}
+                            </div>
+                            <div class="col-12">
+                                <div id="aiPriorityFeedback" class="alert alert-light border small mb-0" aria-live="polite">
+                                    Add preparation and deadline times for an urgency estimate. This is a logistics hint, not a food-safety assessment.
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label mb-0">Food Description</label>
+                                    <button type="button" id="btnAiDesc" class="btn btn-outline-success btn-sm">
+                                        <i class="bi bi-magic me-1"></i>Generate with AI
+                                    </button>
+                                </div>
+                                {{ form.description }}
+                                <div class="form-text small" id="aiDescFeedback">Click 'Generate with AI' to auto-draft a structured summary from your food details.</div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Food Photos -->
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="bi bi-camera me-1"></i>Food Images
+                        </h5>
+                        <div class="mb-4">
+                            {{ form.images }}
+                            <div class="form-text small">You may select multiple photos to show packaging and quality.</div>
+                        </div>
+
+                        <!-- Section 4: Pickup Location -->
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="bi bi-geo-alt me-1"></i>Pickup Location & Contact
+                        </h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label">Pickup Street Address <span class="text-danger">*</span></label>
+                                {{ form.pickup_address }}
+                                {% if form.pickup_address.errors %}<div class="text-danger small">{{ form.pickup_address.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">City <span class="text-danger">*</span></label>
+                                {{ form.pickup_city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State <span class="text-danger">*</span></label>
+                                {{ form.pickup_state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                                {{ form.pickup_pincode }}
+                                {% if form.pickup_pincode.errors %}<div class="text-danger small">{{ form.pickup_pincode.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person Name <span class="text-danger">*</span></label>
+                                {{ form.pickup_contact_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Phone Number <span class="text-danger">*</span></label>
+                                {{ form.pickup_contact_phone }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Latitude</label>
+                                {{ form.pickup_latitude }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Longitude</label>
+                                {{ form.pickup_longitude }}
+                            </div>
+                        </div>
+
+                        <!-- Safety Notice -->
+                        <div class="alert alert-light border small text-muted mb-4">
+                            <i class="bi bi-shield-exclamation text-warning me-1"></i>
+                            <strong>Food Safety Declaration:</strong> By submitting this donation, you confirm that the food has been handled under hygienic conditions and is fit for human consumption within the safe consumption deadline.
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{% url 'donations:my_donations' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 py-2 fw-semibold">
+                                <i class="bi bi-check-circle me-1"></i>List Food Donation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnAi = document.getElementById('btnAiDesc');
+    const feedback = document.getElementById('aiDescFeedback');
+
+    if (btnAi) {
+        btnAi.addEventListener('click', function() {
+            const foodName = document.getElementById('id_food_name')?.value.trim();
+            const category = document.getElementById('id_category')?.value;
+            const quantity = document.getElementById('id_quantity')?.value;
+            const unit = document.getElementById('id_quantity_unit')?.value;
+            const servings = document.getElementById('id_servings_estimate')?.value;
+            const storage = document.getElementById('id_storage_instructions')?.value;
+
+            if (!foodName) {
+                alert('Please enter the food item name first before generating a description.');
+                document.getElementById('id_food_name').focus();
+                return;
+            }
+
+            btnAi.disabled = true;
+            btnAi.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating...';
+
+            fetch('/ai/api/generate-description/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({
+                    food_name: foodName,
+                    category: category,
+                    quantity: quantity,
+                    quantity_unit: unit,
+                    servings_estimate: servings,
+                    storage_instructions: storage
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.description) {
+                    const descEl = document.getElementById('id_description');
+                    descEl.value = data.description;
+                    feedback.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>AI description generated and applied!</span>';
+                } else {
+                    alert(data.error || 'Could not generate description.');
+                }
+            })
+            .catch(err => {
+                console.error('AI generate error:', err);
+                alert('Failed to connect to AI service.');
+            })
+            .finally(() => {
+                btnAi.disabled = false;
+                btnAi.innerHTML = '<i class="bi bi-magic me-1"></i>Generate with AI';
+            });
+        });
+    }
+
+    const priorityFeedback = document.getElementById('aiPriorityFeedback');
+    let priorityTimer;
+    const refreshPriority = function() {
+        const preparation = document.getElementById('id_preparation_datetime')?.value;
+        const expiry = document.getElementById('id_expiry_datetime')?.value;
+        if (!preparation || !expiry) {
+            priorityFeedback.textContent = 'Add preparation and deadline times for an urgency estimate. This is a logistics hint, not a food-safety assessment.';
+            return;
+        }
+
+        priorityFeedback.textContent = 'Calculating logistics urgency...';
+        fetch('/ai/api/priority-check/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                food_name: document.getElementById('id_food_name')?.value || 'Food Donation',
+                category: document.getElementById('id_category')?.value,
+                preparation_datetime: preparation,
+                expiry_datetime: expiry,
+                storage_instructions: document.getElementById('id_storage_instructions')?.value || ''
+            })
+        })
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to calculate urgency.');
+            }
+            return data.analysis;
+        })
+        .then(analysis => {
+            priorityFeedback.textContent =
+                'Estimated logistics priority: ' + analysis.urgency_level +
+                ' (' + analysis.hours_remaining + ' hours to donor-provided deadline). ' +
+                analysis.safety_disclaimer;
+        })
+        .catch(error => {
+            priorityFeedback.textContent = error.message;
+        });
+    };
+
+    ['id_preparation_datetime', 'id_expiry_datetime'].forEach(function(id) {
+        document.getElementById(id)?.addEventListener('change', function() {
+            window.clearTimeout(priorityTimer);
+            priorityTimer = window.setTimeout(refreshPriority, 250);
+        });
+    });
+});
+</script>
+{% endblock %}

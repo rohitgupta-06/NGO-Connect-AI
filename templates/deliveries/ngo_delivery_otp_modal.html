@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Handover OTP - {{ donation.food_name }} - NGO Connect AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card shadow-sm border-0 border-top border-4 border-success text-center">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success rounded-circle p-3 mb-3">
+                        <i class="bi bi-key-fill fs-1"></i>
+                    </div>
+
+                    <h3 class="fw-bold mb-1">NGO Delivery Handover OTP</h3>
+                    <p class="text-muted small mb-3">
+                        Share this code with the delivery executive upon receiving the food parcel.
+                    </p>
+
+                    <div class="card bg-light border-0 p-3 mb-4 text-start">
+                        <div class="fw-bold">{{ donation.food_name }}</div>
+                        <div class="small text-muted">{{ donation.quantity }} {{ donation.get_quantity_unit_display }} &bull; Feeds ~{{ donation.servings_estimate }}</div>
+                        <div class="small text-muted mt-1">Delivery Staff: <strong>{{ assignment.employee.user.get_full_name|default:assignment.employee.user.username }}</strong> ({{ assignment.employee.phone }})</div>
+                    </div>
+
+                    <!-- Highlighted Delivery OTP Code -->
+                    {% if delivery_otp and not delivery_otp.is_verified %}
+                    <div class="bg-success-subtle border border-success rounded p-3 mb-3">
+                        <div class="text-muted small mb-1">AUTHORIZED HANDOVER CODE</div>
+                        <span class="display-4 fw-bold text-success letter-spacing-2">{{ delivery_otp.recipient_code }}</span>
+                        <div class="small text-muted mt-2">
+                            <i class="bi bi-clock me-1"></i>Valid until {{ delivery_otp.expires_at|date:"h:i A" }}
+                        </div>
+                    </div>
+                    {% elif delivery_otp and delivery_otp.is_verified %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-1"></i>This delivery OTP was verified at {{ delivery_otp.verified_at|date:"h:i A" }}.
+                    </div>
+                    {% else %}
+                    <p class="text-danger small">No active Delivery OTP found.</p>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{% url 'ngos:delivery_monitoring' %}" class="btn btn-outline-secondary">
+                            Back to Delivery Monitoring
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

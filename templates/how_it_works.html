@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}How It Works - NGO Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="fw-bold mb-4">How It Works</h1>
+                <p class="lead text-muted mb-5">
+                    A complete, transparent process from food donation to delivery.
+                </p>
+
+                <!-- Timeline -->
+                <div class="timeline">
+                    <!-- Step 1 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start">
+                                <div class="step-badge bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <strong>1</strong>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold">Donor Registers and Lists Food</h5>
+                                    <p class="text-muted mb-0">
+                                        A donor creates an account and adds a food donation with details:
+                                        food name, category (cooked, raw, packaged, etc.), quantity,
+                                        preparation date/time, safe consumption deadline, pickup address,
+                                        and optional photos.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start">
+                                <div class="step-badge bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <strong>2</strong>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold">AI Suggests Suitable NGOs</h5>
+                                    <p class="text-muted mb-0">
+                                        The platform uses AI to suggest the best-matched NGOs based on
+                                        proximity, food category preferences, quantity capacity, and
+                                        availability. The donation appears on the NGO dashboard with
+                                        a recommendation score and reasoning.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start">
+                                <div class="step-badge bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <strong>3</strong>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold">NGO Accepts the Donation</h5>
+                                    <p class="text-muted mb-0">
+                                        The NGO manager reviews the donation details, checks suitability,
+                                        and accepts or rejects the donation. If accepted, the manager
+                                        assigns an available employee for pickup.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start">
+                                <div class="step-badge bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <strong>4</strong>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold">Employee Picks Up with OTP</h5>
+                                    <p class="text-muted mb-0">
+                                        The assigned employee goes to the donor's location. A pickup OTP
+                                        is generated and shared with the donor. The employee enters this
+                                        OTP to verify the pickup, and the donation status updates to
+                                        "Picked Up."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start">
+                                <div class="step-badge bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <strong>5</strong>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold">Delivery to NGO with OTP</h5>
+                                    <p class="text-muted mb-0">
+                                        The employee transports the food to the NGO. A delivery OTP is
+                                        shared with the NGO. The employee enters this OTP to confirm
+                                        handover, and the status updates to "Delivered." Both donor and
+                                        NGO receive completion notifications.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Cards -->
+                <h3 class="fw-bold mt-5 mb-4">Role Overview</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-person-heart me-2"></i>Donor
+                            </div>
+                            <div class="card-body">
+                                <ul class="small">
+                                    <li>Register and create food donations</li>
+                                    <li>Add food details and images</li>
+                                    <li>Track donation status</li>
+                                    <li>Share pickup OTP</li>
+                                    <li>View donation history</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-building me-2"></i>NGO Manager
+                            </div>
+                            <div class="card-body">
+                                <ul class="small">
+                                    <li>Accept or reject donations</li>
+                                    <li>Manage employees</li>
+                                    <li>Assign pickups and deliveries</li>
+                                    <li>Monitor all deliveries</li>
+                                    <li>View AI reports and insights</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-person-badge me-2"></i>NGO Employee
+                            </div>
+                            <div class="card-body">
+                                <ul class="small">
+                                    <li>View assigned pickup tasks</li>
+                                    <li>Collect food from donors</li>
+                                    <li>Verify pickup OTP</li>
+                                    <li>Deliver food to NGO</li>
+                                    <li>Verify delivery OTP</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

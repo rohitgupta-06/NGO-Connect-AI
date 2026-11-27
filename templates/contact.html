@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact - NGO Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h1 class="fw-bold mb-4">Contact Us</h1>
+                <p class="text-muted mb-5">
+                    Have questions about NGO Connect AI? Reach out to us.
+                </p>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3">Get in Touch</h5>
+                                <div class="mb-3">
+                                    <i class="bi bi-envelope text-success me-2"></i>
+                                    <span>contact@ngoconnectai.com</span>
+                                </div>
+                                <div class="mb-3">
+                                    <i class="bi bi-telephone text-success me-2"></i>
+                                    <span>+91 XXXXX XXXXX</span>
+                                </div>
+                                <div class="mb-3">
+                                    <i class="bi bi-geo-alt text-success me-2"></i>
+                                    <span>Mumbai, Maharashtra, India</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3">Send a Message</h5>
+                                <form method="post" novalidate>
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label class="form-label" for="{{ form.name.id_for_label }}">Your Name</label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="{{ form.email.id_for_label }}">Your Email</label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="{{ form.message.id_for_label }}">Your Message</label>
+                                        {{ form.message }}
+                                        {% if form.message.errors %}<div class="text-danger small">{{ form.message.errors.0 }}</div>{% endif %}
+                                    </div>
+                                    {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-send me-2"></i>Send Message
+                                    </button>
+                                    <p class="form-text mt-2 mb-0">Demo form: submissions are saved for site administrators. Email is not sent.</p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
